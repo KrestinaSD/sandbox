@@ -4,10 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Python Sandbox IDLE</title>
-    <!-- Telegram WebApp SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    
-    <!-- CodeMirror 5 (стабильная версия для быстрой загрузки через CDN с подсветкой Python) -->
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
@@ -34,23 +32,27 @@
             height: 100vh; overflow: hidden;
         }
         header {
-            padding: 12px 16px;
+            padding: 10px 14px;
             background: var(--tg-secondary);
             border-bottom: 1px solid #2d2d2d;
             flex-shrink: 0;
+            max-height: 110px;
+            overflow-y: auto;
         }
-        h2 { margin: 0 0 4px 0; font-size: 16px; font-weight: 600; color: #fff; }
-        p { margin: 0; font-size: 12px; color: var(--tg-hint); line-height: 1.4; }
-        
+        h2 { margin: 0 0 4px 0; font-size: 15px; font-weight: 600; color: #fff; }
+        p { margin: 0; font-size: 12px; color: var(--tg-hint); line-height: 1.4; white-space: pre-wrap; }
+
         #editor-container {
             flex: 1; display: flex; flex-direction: column; overflow: hidden;
             background: #282a36;
         }
         .CodeMirror {
-            flex: 1; font-family: 'Fira Code', 'Courier New', Courier, monospace; font-size: 14px; height: 100%;
+            flex: 1;
+            font-family: 'Fira Code', 'Courier New', Courier, monospace;
+            font-size: 15px;
+            height: 100%;
         }
 
-        /* Быстрые клавиши для телефона */
         #toolbar {
             display: flex; gap: 6px; padding: 8px;
             background: #1c1d22; border-top: 1px solid #2d2d2d; border-bottom: 1px solid #2d2d2d;
@@ -58,24 +60,23 @@
             -webkit-overflow-scrolling: touch;
             flex-shrink: 0;
         }
-        #toolbar::-webkit-scrollbar { display: none; } /* Скрываем скроллбар */
+        #toolbar::-webkit-scrollbar { display: none; }
         .tool-btn {
             background: #2d303b; border: 1px solid #444955; color: #e2e8f0;
-            padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 500;
+            padding: 8px 13px; border-radius: 6px; font-size: 13px; font-weight: 500;
             cursor: pointer; flex-shrink: 0; user-select: none;
-            transition: background 0.1s;
         }
         .tool-btn:active { background: #454a59; }
+        .tool-btn.danger { border-color: #6b3438; color: #fca5a5; }
 
-        /* Нижний блок отправки */
         #footer {
-            padding: 12px 16px; background: var(--tg-secondary);
+            padding: 10px 14px; background: var(--tg-secondary);
             border-top: 1px solid #2d2d2d; flex-shrink: 0;
         }
         .btn-submit {
             background: var(--tg-button); color: var(--tg-button-text);
-            border: none; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: 600;
-            cursor: pointer; width: 100%; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;
+            border: none; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 600;
+            cursor: pointer; width: 100%; text-align: center;
         }
         .btn-submit:active { opacity: 0.85; }
     </style>
@@ -83,53 +84,65 @@
 <body>
 
     <header id="header">
-        <h2 id="task-title">Задача загружается...</h2>
-        <p id="task-desc">Пожалуйста, подождите...</p>
+        <h2 id="task-title">Задача</h2>
+        <p id="task-desc"></p>
     </header>
 
     <div id="editor-container">
-        <textarea id="code-editor"># Введите решение здесь
-n = int(input())
-print("Привет,", n)</textarea>
+        <textarea id="code-editor"></textarea>
     </div>
 
-    <!-- Мобильные кнопки для быстрого набора кода -->
     <div id="toolbar">
         <button class="tool-btn" onclick="insertText('    ')">⇥ Tab</button>
+        <button class="tool-btn" onclick="indentLine()">+ отступ</button>
+        <button class="tool-btn" onclick="dedentLine()">- отступ</button>
         <button class="tool-btn" onclick="insertText(':')">:</button>
         <button class="tool-btn" onclick="insertText('(')">(</button>
         <button class="tool-btn" onclick="insertText(')')">)</button>
         <button class="tool-btn" onclick="insertText('\'')">'</button>
         <button class="tool-btn" onclick="insertText('&quot;')">&quot;</button>
-        <button class="tool-btn" onclick="indentLine()">+ отступ</button>
-        <button class="tool-btn" onclick="dedentLine()">- отступ</button>
         <button class="tool-btn" onclick="insertText(' = ')">=</button>
-        <button class="tool-btn" onclick="insertText('for i in range(')">for i</button>
-        <button class="tool-btn" onclick="insertText('print(')">print</button>
-        <button class="tool-btn" onclick="insertText('if ')">if</button>
         <button class="tool-btn" onclick="insertText('input()')">input()</button>
+        <button class="tool-btn" onclick="insertText('int(input())')">int(input())</button>
+        <button class="tool-btn" onclick="insertText('print(')">print(</button>
+        <button class="tool-btn" onclick="insertText('if ')">if</button>
+        <button class="tool-btn" onclick="insertText('for i in range(')">for i</button>
+        <button class="tool-btn danger" onclick="clearEditor()">🗑 Очистить</button>
     </div>
 
     <div id="footer">
-        <button class="btn-submit" onclick="sendSolution()">
-            <span>📤 Проверить и сдать решение</span>
-        </button>
+        <button class="btn-submit" onclick="sendSolution()">📤 Проверить и сдать решение</button>
     </div>
 
     <script>
         const tg = window.Telegram.WebApp;
         tg.ready();
-        tg.expand(); // Разворачиваем на весь экран
+        tg.expand();
 
-        // Получаем параметры из URL
+        function decodeB64Utf8(str) {
+            if (!str) return '';
+            try {
+                let s = str.replace(/-/g, '+').replace(/_/g, '/');
+                while (s.length % 4) s += '=';
+                const bytes = Uint8Array.from(atob(s), c => c.charCodeAt(0));
+                return new TextDecoder('utf-8').decode(bytes);
+            } catch (e) {
+                return '';
+            }
+        }
+
         const urlParams = new URLSearchParams(window.location.search);
-        const taskTitle = urlParams.get('title') || 'Задача по программированию';
-        const taskDesc = urlParams.get('desc') || 'Напишите программу на Python и отправьте её на проверку.';
+        const taskId = urlParams.get('id') || urlParams.get('task_id') || '';
+        const taskTitle = decodeB64Utf8(urlParams.get('t')) || urlParams.get('title') || 'Задача по программированию';
+        const taskDesc = decodeB64Utf8(urlParams.get('d')) || urlParams.get('desc') || 'Напишите программу на Python и отправьте её на проверку.';
 
-        document.getElementById('task-title').textContent = decodeURIComponent(taskTitle);
-        document.getElementById('task-desc').textContent = decodeURIComponent(taskDesc);
+        document.getElementById('task-title').textContent = taskTitle;
+        document.getElementById('task-desc').textContent = taskDesc;
 
-        // Инициализируем CodeMirror
+        const storageKey = 'py_sandbox_draft_' + taskId;
+        let savedDraft = '';
+        try { savedDraft = localStorage.getItem(storageKey) || ''; } catch (e) {}
+
         const editor = CodeMirror.fromTextArea(document.getElementById('code-editor'), {
             mode: 'python',
             theme: 'dracula',
@@ -147,7 +160,12 @@ print("Привет,", n)</textarea>
             }
         });
 
-        // Плавный фокус на редактор
+        editor.setValue(savedDraft);
+
+        editor.on('change', () => {
+            try { localStorage.setItem(storageKey, editor.getValue()); } catch (e) {}
+        });
+
         setTimeout(() => editor.focus(), 200);
 
         function insertText(text) {
@@ -159,22 +177,35 @@ print("Привет,", n)</textarea>
 
         function indentLine() {
             editor.execCommand("indentMore");
+            editor.focus();
         }
 
         function dedentLine() {
             editor.execCommand("indentLess");
+            editor.focus();
+        }
+
+        function clearEditor() {
+            editor.setValue('');
+            try { localStorage.removeItem(storageKey); } catch (e) {}
+            editor.focus();
         }
 
         function sendSolution() {
             const code = editor.getValue().trim();
-            if (!code || code.startsWith("# Введите решение здесь") && code.split("\n").length <= 2) {
-                tg.showAlert("Сначала напишите решение задачи!");
+            if (!code) {
+                tg.showAlert("Сначала напиши код решения!");
                 return;
             }
-            
-            // Передаем код обратно боту и закрываем Web App
-            tg.sendData(code);
-            tg.close();
+            const payload = JSON.stringify({
+                task_id: taskId ? Number(taskId) : null,
+                code: code
+            });
+            if (payload.length > 4000) {
+                tg.showAlert("Код слишком длинный для отправки (максимум ~3800 символов).");
+                return;
+            }
+            tg.sendData(payload);
         }
     </script>
 </body>
